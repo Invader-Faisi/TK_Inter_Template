@@ -57,3 +57,23 @@ class UserRepository():
         finally:
             del values, sql, con
             return result
+
+    def GetUsers():
+
+        sql = """SELECT * FROM Users"""
+        result = None
+        con = Connection()
+        con = con.Conn()
+        try:
+            cursor = con.cursor()
+            cursor.execute(sql)
+            result = cursor.fetchall()
+            cursor.close()
+            con.close()
+
+        except:
+            print('Error', sys.exc_info())
+
+        finally:
+            del sql, con
+            return result

@@ -3,14 +3,16 @@ import customtkinter as ctk
 from Middleware.users import User
 from Backend.usersRepository import UserRepository
 from tkinter import messagebox
+from Frontend.admin import Admin
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 
 
 class Login:
-    def __init__(self, root, register_window_callback):
+    def __init__(self, root, register_window_callback, exit_application):
         self.root = root
+        self.exit_application = exit_application
 
         label = ctk.CTkLabel(root,
                              text='Login Form', font=('Helvetica', 20, 'bold'), width=250)
@@ -71,8 +73,9 @@ class Login:
         result = UserRepository.Login(user)
 
         if result != None:
-            messagebox.showinfo(
-                "Success", "Welcome Mr. {}.".format(self.username_entry.get()))
+            # messagebox.showinfo(
+            #     "Success", "Welcome Mr. {}.".format(self.username_entry.get()))
+            self.open_admin_window(user.getName())
         else:
             messagebox.showerror("Error", "Something went wrong with database")
 
@@ -82,3 +85,21 @@ class Login:
         self.root.withdraw()  # Hide the current (login) window
         # Call the callback function to reopen the register window
         self.register_window_callback()
+
+    def open_admin_window(self, name):
+        self.admin_window = ctk.CTkToplevel(self.root)
+        self.admin_window.title("Dashboard")
+        self.admin_window.geometry('1000x650')
+        # self.admin_window.resizable(False, False)
+
+        # Create an instance of the loginwindow class from login.py
+        self.admin_window_content = Admin(
+            self.admin_window, self, name)
+        # call back function to close the window
+        self.admin_window.protocol("WM_DELETE_WINDOW", self.close_application)
+
+        self.root.withdraw()  # Hide the register window
+
+    def close_application(self):
+        self.root.destroy()
+        self.exit_application.Exit()

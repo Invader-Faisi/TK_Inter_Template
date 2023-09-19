@@ -1,5 +1,4 @@
-import tkinter as tk
-from login import Login
+from Frontend.login import Login
 from Middleware.users import User
 from tkinter import messagebox
 from Backend.usersRepository import UserRepository
@@ -15,6 +14,7 @@ class Registration:
         self.root = root
         self.root.title("Registration")
         self.root.geometry('350x600')
+        self.root.resizable(False, False)
 
         label = ctk.CTkLabel(root,
                              text='Registration Form', font=('Helvetica', 26, 'bold'), width=250)
@@ -152,15 +152,20 @@ class Registration:
         self.login_window = ctk.CTkToplevel(self.root)
         self.login_window.title("Login")
         self.login_window.geometry('300x400')
+        self.login_window.resizable(False, False)
 
         # Create an instance of the loginwindow class from login.py
         self.login_window_content = Login(
-            self.login_window, self.reopen_register_window)
-
+            self.login_window, self.reopen_register_window, self)
+        # call back function to destroy the window
+        self.login_window.protocol("WM_DELETE_WINDOW", self.Exit)
         self.root.withdraw()  # Hide the register window
 
     def reopen_register_window(self):
         self.root.deiconify()  # Show the register window again
+
+    def Exit(self):
+        self.root.destroy()
 
 
 class App:
